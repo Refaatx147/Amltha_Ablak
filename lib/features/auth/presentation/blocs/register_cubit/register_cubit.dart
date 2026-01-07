@@ -20,7 +20,7 @@ class RegisterCubit extends Cubit<RegisterState> {
     emit(const RegisterLoading());
 
     final result = await _registerUseCase(
-     email: email,
+      email: email,
       name: name,
       phoneNumber: phoneNumber,
       password: password,

@@ -11,6 +11,7 @@ class UserModel {
   final String id;
   final String name;
   final String email;
+  final String phoneNumber;
   @JsonKey(name: 'avatar_url')
   final String? avatarUrl;
 
@@ -75,6 +76,7 @@ class UserModel {
     required this.id,
     required this.name,
     required this.email,
+    required this.phoneNumber,
     this.avatarUrl,
     this.trustScore = 0,
     this.totalReviews = 0,
@@ -108,6 +110,7 @@ class UserModel {
     String? id,
     String? name,
     String? email,
+    String? phoneNumber,
     String? avatarUrl,
     int? trustScore,
     int? totalReviews,
@@ -132,6 +135,7 @@ class UserModel {
       id: id ?? this.id,
       name: name ?? this.name,
       email: email ?? this.email,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
       avatarUrl: avatarUrl ?? this.avatarUrl,
       trustScore: trustScore ?? this.trustScore,
       totalReviews: totalReviews ?? this.totalReviews,
@@ -161,6 +165,7 @@ class UserModel {
         id: e.id,
         name: e.name,
         email: e.email,
+        phoneNumber: e.phoneNumber,
         avatarUrl: e.avatarUrl,
         // الباقي defaults أو قيم مبدئية لأن الـ Entity أخف
         trustScore: 0,
@@ -188,6 +193,7 @@ class UserModel {
         id: id,
         name: name,
         email: email,
+        phoneNumber: phoneNumber,
         avatarUrl: avatarUrl,
         role: role,
         isActive: isActive,
@@ -207,6 +213,7 @@ class UserModel {
       id: user.id,
       name: (meta['name'] ?? '').toString(),
       email: user.email ?? '',
+      phoneNumber: (meta['phone_number'] ?? '').toString(),
       avatarUrl: meta['avatar_url']?.toString(),
 
       trustScore: (meta['trust_score'] as num?)?.toInt() ?? 0,

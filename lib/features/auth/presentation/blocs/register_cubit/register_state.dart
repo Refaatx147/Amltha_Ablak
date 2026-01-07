@@ -14,6 +14,14 @@ class RegisterLoading extends RegisterState {
   const RegisterLoading();
 }
 
+
+
+// ✅ State جديد للـ Email Verification
+// class RegisterEmailSent extends RegisterState {
+//   final String email;
+//   const RegisterEmailSent({required this.email});
+
+// }
 class RegisterSuccess extends RegisterState {
   final UserEntity user;
 

@@ -10,7 +10,7 @@ class LoginUseCase {
 
   LoginUseCase(this.repository);
 
-  Future<Either<AuthFailure, UserEntity>> call({
+  Future<Either<Failure, UserEntity>> call({
     required String email,
     required String password,
   }) async {

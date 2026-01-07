@@ -10,7 +10,7 @@ class LogoutUseCase {
 
   LogoutUseCase(this.repository);
 
-  Future<Either<AuthFailure, Unit>> call() async {
+  Future<Either<Failure, Unit>> call() async {
     return await repository.logout();
   }
 }

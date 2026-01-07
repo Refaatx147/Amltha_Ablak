@@ -26,6 +26,8 @@ class ColorPalette {
     static const Color logout=Color(0xffFF452D);
     static const Color storkFavorite= Color(0xffB1B1B1);
 static const Color favoriteCardColor= Color(0xffE7E7E7);
+static const Color errorBackground = Color(0xffB3261E);   // أحمر غامق
+static const Color errorIcon       = Color(0xffF2B8B5);   // أحمر فاتح
 
  
 }

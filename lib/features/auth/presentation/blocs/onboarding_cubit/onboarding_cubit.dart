@@ -38,5 +38,12 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
   }
 
+  
+  // // ✅ التخطي من أي شاشة
+  // Future<void> skipOnboarding() async {
+  //   await _local.seeOnboarding(true);
+  //   emit(const OnboardingSkipped());  // state مختلف
+  // }
+
   void reset() => emit(const OnboardingInitial());
 }

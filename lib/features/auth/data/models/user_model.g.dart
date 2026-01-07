@@ -10,6 +10,7 @@ UserModel _$UserModelFromJson(Map<String, dynamic> json) => UserModel(
   id: json['id'] as String,
   name: json['name'] as String,
   email: json['email'] as String,
+  phoneNumber: json['phone_number'] as String,
   avatarUrl: json['avatar_url'] as String?,
   trustScore: (json['trust_score'] as num?)?.toInt() ?? 0,
   totalReviews: (json['total_reviews'] as num?)?.toInt() ?? 0,

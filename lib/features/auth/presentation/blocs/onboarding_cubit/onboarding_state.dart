@@ -26,6 +26,11 @@ class OnboardingCompleted extends OnboardingState {
   const OnboardingCompleted();
 }
 
+// ✅ State جديد للـ Skip من أي شاشة
+// class OnboardingSkipped extends OnboardingState {
+//   const OnboardingSkipped();
+// }
+
 class OnboardingError extends OnboardingState {
   final String message;
   const OnboardingError({required this.message});
