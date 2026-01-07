@@ -10,7 +10,7 @@ class SignInWithGoogle {
 
   SignInWithGoogle(this.repository);
 
-  Future<Either<AuthFailure, UserEntity>> call() async {
+  Future<Either<Failure, UserEntity>> call() async {
     return await repository.signInWithGoogle();
   }
 }

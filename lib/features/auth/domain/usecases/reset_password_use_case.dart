@@ -5,7 +5,7 @@ import 'package:fpdart/fpdart.dart';
 class ResetPasswordUseCase {  
    final AuthRepository repository;
   ResetPasswordUseCase(this.repository);
-  Future<Either<AuthFailure, Unit>> call({required String email}) async {
+  Future<Either<Failure, Unit>> call({required String email}) async {
     return repository.resetPassword(email: email);
   }
 }

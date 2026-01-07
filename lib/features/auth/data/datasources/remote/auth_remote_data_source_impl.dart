@@ -1,3 +1,7 @@
+// features/auth/data/datasources/remote/auth_remote_data_source_impl.dart
+
+// ignore_for_file: avoid_print
+
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -16,38 +20,55 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String name,
     required String email,
     required String password,
+    required String phoneNumber,
   }) async {
     try {
-      final response = await SupabaseService.auth.signUp(
+      print('🔄 Starting registration for: $email');
+
+      final authResponse = await SupabaseService.auth.signUp(
         email: email,
         password: password,
-        data: {
-          'name': name,
-        },
       );
 
-      final user = response.user;
+      final user = authResponse.user;
 
       if (user == null) {
-        return UserModel(
-          id: '',
-          name: name,
-          email: email,
-          avatarUrl: null,
-          lastActiveAt: DateTime.now(),
-          notificationPreferences: const NotificationPreferencesModel(),
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        );
+        throw const ServerException(message: 'فشل إنشاء الحساب');
       }
 
-      final model = UserModel.fromSupabaseUser(user);
+      print('✅ Auth created with ID: ${user.id}');
 
-      return model.name.isEmpty ? model.copyWith(name: name) : model;
+      await SupabaseService.client.from('users').insert({
+        'id': user.id,
+        'email': email,
+        'name': name,
+        'phone_number': phoneNumber,
+        'created_at': DateTime.now().toIso8601String(),
+        'updated_at': DateTime.now().toIso8601String(),
+      });
+
+      print('✅ User data saved in database');
+
+      return UserModel(
+        id: user.id,
+        name: name,
+        email: email,
+        phoneNumber: phoneNumber,
+        avatarUrl: null,
+        lastActiveAt: DateTime.now(),
+        notificationPreferences: const NotificationPreferencesModel(),
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
     } on AuthException catch (e) {
+      print('❌ Auth Error: ${e.message}');
       throw ServerException(message: e.message);
-    } catch (_) {
-      throw const ServerException();
+    } on PostgrestException catch (e) {
+      print('❌ Database Error: ${e.message}');
+      throw ServerException(message: 'خطأ في حفظ البيانات: ${e.message}');
+    } catch (e) {
+      print('❌ Unexpected Error: $e');
+      throw ServerException(message: 'حدث خطأ غير متوقع: $e');
     }
   }
 
@@ -65,10 +86,21 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final user = response.user ?? SupabaseService.auth.currentUser;
       if (user == null) throw const UnauthorizedException();
 
-      return UserModel.fromSupabaseUser(user);
-    } on AuthException {
-      throw const UnauthorizedException();
-    } catch (_) {
+      final userData = await SupabaseService.client
+          .from('users')
+          .select()
+          .eq('id', user.id)
+          .single();
+
+      return UserModel.fromJson(userData);
+    } on AuthException catch (e) {
+      print('❌ Auth Error: ${e.message}');
+      throw UnauthorizedException(message: e.message);
+    } on PostgrestException catch (e) {
+      print('❌ Database Error: ${e.message}');
+      throw ServerException(message: 'خطأ في جلب البيانات: ${e.message}');
+    } catch (e) {
+      print('❌ Unexpected Error: $e');
       throw const ServerException();
     }
   }
@@ -84,20 +116,25 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
   }
 
- // Remote DataSource
-@override
-Future<UserModel?> getCurrentUser() async {
-  try {
-    final user = SupabaseService.auth.currentUser;
-    if (user == null) {
-      return null;  // مفيش user → مش لوجين (عادي)
-    }
-    return UserModel.fromSupabaseUser(user);
-  } catch (_) {
-    return null;  // أي error → اعتبره مش لوجين
-  }
-}
+  @override
+  Future<UserModel?> getCurrentUser() async {
+    try {
+      final user = SupabaseService.auth.currentUser;
+      if (user == null) {
+        return null;
+      }
 
+      final userData = await SupabaseService.client
+          .from('users')
+          .select()
+          .eq('id', user.id)
+          .single();
+
+      return UserModel.fromJson(userData);
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   Future<void> resetPassword({required String email}) async {
@@ -115,7 +152,7 @@ Future<UserModel?> getCurrentUser() async {
     try {
       await SupabaseService.auth.signInWithOAuth(
         OAuthProvider.google,
-        redirectTo: null, 
+        redirectTo: null,
       );
 
       final user = SupabaseService.auth.currentUser;
@@ -123,8 +160,38 @@ Future<UserModel?> getCurrentUser() async {
         throw const UnauthorizedException();
       }
 
-      return UserModel.fromSupabaseUser(user);
-    } catch (_) {
+      try {
+        final userData = await SupabaseService.client
+            .from('users')
+            .select()
+            .eq('id', user.id)
+            .single();
+
+        return UserModel.fromJson(userData);
+      } on PostgrestException {
+        await SupabaseService.client.from('users').insert({
+          'id': user.id,
+          'email': user.email,
+          'name': user.userMetadata?['full_name'] ?? '',
+          'avatar_url': user.userMetadata?['avatar_url'],
+          'created_at': DateTime.now().toIso8601String(),
+          'updated_at': DateTime.now().toIso8601String(),
+        });
+
+        return UserModel(
+          id: user.id,
+          name: user.userMetadata?['full_name'] ?? '',
+          email: user.email ?? '',
+          phoneNumber: '',
+          avatarUrl: user.userMetadata?['avatar_url'],
+          lastActiveAt: DateTime.now(),
+          notificationPreferences: const NotificationPreferencesModel(),
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+      }
+    } catch (e) {
+      print('❌ Google sign-in error: $e');
       throw const ServerException();
     }
   }
@@ -142,8 +209,38 @@ Future<UserModel?> getCurrentUser() async {
         throw const UnauthorizedException();
       }
 
-      return UserModel.fromSupabaseUser(user);
-    } catch (_) {
+      try {
+        final userData = await SupabaseService.client
+            .from('users')
+            .select()
+            .eq('id', user.id)
+            .single();
+
+        return UserModel.fromJson(userData);
+      } on PostgrestException {
+        await SupabaseService.client.from('users').insert({
+          'id': user.id,
+          'email': user.email,
+          'name': user.userMetadata?['full_name'] ?? '',
+          'avatar_url': user.userMetadata?['avatar_url'],
+          'created_at': DateTime.now().toIso8601String(),
+          'updated_at': DateTime.now().toIso8601String(),
+        });
+
+        return UserModel(
+          id: user.id,
+          name: user.userMetadata?['full_name'] ?? '',
+          email: user.email ?? '',
+          phoneNumber: '',
+          avatarUrl: user.userMetadata?['avatar_url'],
+          lastActiveAt: DateTime.now(),
+          notificationPreferences: const NotificationPreferencesModel(),
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+      }
+    } catch (e) {
+      print('❌ Facebook sign-in error: $e');
       throw const ServerException();
     }
   }

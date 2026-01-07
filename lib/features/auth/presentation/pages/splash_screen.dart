@@ -64,7 +64,7 @@ class _SplashScreenState extends State<SplashScreen> {
             listener: (context, state) {
               if (state is AuthAuthenticated) {
                 // مستخدم مسجّل دخول بالفعل → روح للـ home
-             Timer(Duration(seconds: 3), () => context.go('/home'));
+             Timer(Duration(seconds: 4), () => context.go('/home'));
               } else if (state is AuthUnauthenticated) {
                 // مش مسجّل دخول → تشيك الـ onboarding
                 context.read<OnboardingCubit>().checkOnboardingStatus();
@@ -82,7 +82,7 @@ Timer(Duration(seconds: 4), () => context.go(AppRoutes.onboarding),);
 
               } else if (state is OnboardingAlreadySeen) {
                 // شافها قبل كده → على طول login
-                context.go('/login');
+Timer(Duration(seconds: 4), () => context.go(AppRoutes.login),);
               }
             },
             child: const SizedBox.shrink(),

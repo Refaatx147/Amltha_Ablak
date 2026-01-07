@@ -34,29 +34,34 @@ class _OnboardingPageState extends State<OnboardingPage> {
     super.dispose();
   }
 
-  void _goToNextPage() async {
+  void _goToNextPage() {
     if (_currentPage < OnboardingData.screens.length - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 400),
         curve: Curves.easeInOutCubic,
       );
     } else {
-       context.read<OnboardingCubit>().completeOnboarding();
-
-     context.go(AppRoutes.login);
+      context.read<OnboardingCubit>().completeOnboarding();
     }
   }
 
-  void _skipOnboarding() async {
-     context.read<OnboardingCubit>().completeOnboarding();
-    context.go(AppRoutes.login);
+  void _skipOnboarding() {
+    context.read<OnboardingCubit>().completeOnboarding();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: ColorPalette.backgroundColor,
-        body: SafeArea(
+      backgroundColor: ColorPalette.backgroundColor,
+      body: 
+      // ✅ لفّ كل شي بـ BlocListener
+      BlocListener<OnboardingCubit, OnboardingState>(
+        listener: (context, state) {
+          if (state is OnboardingCompleted ) {
+            context.go(AppRoutes.login);
+          }
+        },
+        child: SafeArea(
           child: Stack(
             children: [
               PageView.builder(
@@ -77,16 +82,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 },
               ),
               SkipButtonRounded(onTap: _skipOnboarding),
-    
-              // Page Indicator
               PageIndicator(
                 totalPages: OnboardingData.screens.length,
                 currentPage: _currentPage,
               ),
-    
               SizedBox(height: 20.h),
-    
-              // Continue Button
               ContinueButton(
                 text: OnboardingData.screens[_currentPage]['buttonText']!,
                 onPressed: _goToNextPage,
@@ -94,8 +94,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             ],
           ),
         ),
-      );
-      
-    
+      ),
+    );
   }
 }

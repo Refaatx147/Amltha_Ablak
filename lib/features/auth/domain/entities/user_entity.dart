@@ -14,6 +14,7 @@ class UserEntity extends Equatable {
   final String id;
   final String name;
   final String email;
+  final String phoneNumber;
   final String? avatarUrl;
 
   final UserRole role;
@@ -30,6 +31,7 @@ class UserEntity extends Equatable {
     required this.id,
     required this.name,
     required this.email,
+    required this.phoneNumber,
     this.avatarUrl,
     this.role = UserRole.user,
     this.isActive = true,

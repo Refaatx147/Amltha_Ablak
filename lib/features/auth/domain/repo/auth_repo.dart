@@ -6,29 +6,29 @@ import '../entities/user_entity.dart';
 
 abstract class AuthRepository {
 
-  Future<Either<AuthFailure, UserEntity>> register({
+  Future<Either<Failure, UserEntity>> register({
     required String name,
     required String email,
-    required String password,
+    required String password, required String phoneNumber,
   });
   
-  Future<Either<AuthFailure, UserEntity>> login({
+  Future<Either<Failure, UserEntity>> login({
     required String email,
     required String password,
   });
 
-  Future<Either<AuthFailure, UserEntity>> signInWithGoogle();
-Future<Either<AuthFailure, UserEntity>> signInWithFacebook();
+  Future<Either<Failure, UserEntity>> signInWithGoogle();
+Future<Either<Failure, UserEntity>> signInWithFacebook();
 
   
-  Future<Either<AuthFailure, Unit>> logout();
+  Future<Either<Failure, Unit>> logout();
   
   Future<Either<Failure, UserEntity>> getCurrentUser();
   
   
 
   
-  Future<Either<AuthFailure, Unit>> resetPassword({required String email});
+  Future<Either<Failure, Unit>> resetPassword({required String email});
   
   
   

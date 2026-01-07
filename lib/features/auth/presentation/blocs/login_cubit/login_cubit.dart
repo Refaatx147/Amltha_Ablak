@@ -1,5 +1,6 @@
 // features/auth/presentation/cubit/login/login_cubit.dart
 
+import 'package:amltha_ablak/core/errors/failures.dart';
 import 'package:amltha_ablak/features/auth/domain/usecases/sign_in_with_facebook.dart';
 import 'package:amltha_ablak/features/auth/domain/usecases/sign_in_with_google.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -41,8 +42,16 @@ class LoginCubit extends Cubit<LoginState> {
     final result = await _signInWithGoogleUseCase();
 
     result.fold(
-      (failure) => emit(LoginFailure(message: failure.message)),
-      (user) => emit(LoginSuccess(user: user)),
+      (failure) {
+        if(failure is AuthFailure)
+        {
+          emit(LoginFailure(message: 'خطأ في البريد الالكتروني او كلمة السر'));
+        }
+         }
+         ,
+
+      (user) 
+      { emit(LoginSuccess(user: user)); }
     );
   }
 
